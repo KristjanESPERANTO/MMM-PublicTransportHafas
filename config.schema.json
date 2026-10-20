@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "hafasProfile": {
+      "type": "string",
+      "description": "HAFAS profile used for station queries"
+    },
+    "hidden": { "type": "boolean" },
+    "updatesEvery": {
+      "type": "integer",
+      "minimum": 30,
+      "description": "Departure refresh interval in seconds"
+    },
+    "timeFormat": { "type": "integer", "enum": [12, 24] },
+    "language": { "type": "string" },
+    "stationID": {
+      "type": "string",
+      "description": "Required station ID for the selected HAFAS profile"
+    },
+    "stationName": { "type": "string" },
+    "headerPrefix": { "type": "string" },
+    "headerAppendix": { "type": "string" },
+    "displayLastUpdate": { "type": "boolean" },
+    "displayLastUpdateOptions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Intl.DateTimeFormat options for the last update time"
+    },
+    "discardSocketErrorThreshold": { "type": "integer", "minimum": 0 },
+    "direction": {
+      "type": "string",
+      "description": "Deprecated destination station ID; use directions instead"
+    },
+    "directions": { "type": "array", "items": { "type": "string" } },
+    "ignoredLines": { "type": "array", "items": { "type": "string" } },
+    "ignoreRelatedStations": { "type": "boolean" },
+    "excludedTransportationTypes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "excludeDirections": { "type": "array", "items": { "type": "string" } },
+    "platformsToShow": { "type": "array", "items": { "type": "string" } },
+    "timeToStation": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Walking time to the station in minutes"
+    },
+    "timeInFuture": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Look-ahead window in minutes"
+    },
+    "fetchRetries": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "marqueeLongDirections": { "type": "boolean" },
+    "replaceInDirections": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "showColoredLineSymbols": { "type": "boolean" },
+    "useColorForRealtimeInfo": { "type": "boolean" },
+    "showAbsoluteTime": { "type": "boolean" },
+    "showDelay": { "type": "boolean" },
+    "toggleAbsoluteTimeInterval": { "type": "integer", "minimum": 0 },
+    "noRealtimeDelayString": { "type": "string" },
+    "showRelativeTimeOnlyUnder": { "type": "integer", "minimum": 0 },
+    "showTableHeaders": { "type": "boolean" },
+    "showTableHeadersAsSymbols": { "type": "boolean" },
+    "showWarningRemarks": { "type": "boolean" },
+    "warningRemarksFilter": { "type": "array", "items": { "type": "string" } },
+    "warningRemarksScrollSpeed": { "type": "number", "minimum": 0 },
+    "showWarningsOnce": { "type": "boolean" },
+    "tableHeaderOrder": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["time", "line", "direction", "platform"]
+      }
+    },
+    "maxUnreachableDepartures": { "type": "integer", "minimum": 0 },
+    "maxReachableDepartures": { "type": "integer", "minimum": 0 },
+    "fadeUnreachableDepartures": { "type": "boolean" },
+    "fadeReachableDepartures": { "type": "boolean" },
+    "fadePointForReachableDepartures": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "customLineStyles": { "type": "string" },
+    "showOnlyLineNumbers": { "type": "boolean" },
+    "animationSpeed": { "type": "integer", "minimum": 0 }
+  }
+}

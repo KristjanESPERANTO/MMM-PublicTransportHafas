@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [4.7.0](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/compare/v4.6.1...v4.7.0) (2026-12-02)
+
+### Added
+
+* **config:** add module config schema ([cb6cf05](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/cb6cf05af518658df20868c66400245367d8a599))
+
+### Chores
+
+* update devDependencies ([783075c](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/783075cb351618bf62dc163b3b5e9d20d5136b6c))
+
+### Code Refactoring
+
+* apply new linter rules to code base ([131ff6e](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/131ff6e178e137c6ce0e4ab3b60a053ae9020d43))
+
 ## [4.6.1](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/compare/v4.6.0...v4.6.1) (2026-10-11)
 
 ### Fixed

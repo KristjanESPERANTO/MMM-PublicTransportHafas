@@ -7,7 +7,7 @@
  * @returns {object} The sanitized configuration object
  */
 export function sanitizeConfig (config, defaults) {
-  const sanitized = {...config};
+  const sanitized = { ...config };
 
   // Minimum update interval is 30 seconds to avoid API rate limiting
   if (sanitized.updatesEvery < 30) {

@@ -5,7 +5,7 @@ const DepartureFetcher = require("./core/DepartureFetcher.mjs").default;
 function serializeError (error, depth = 0) {
   const source = error && typeof error === "object"
     ? error
-    : {message: String(error)};
+    : { message: String(error) };
   const serialized = JSON.parse(JSON.stringify({
     name: source.name,
     message: source.message || String(error),

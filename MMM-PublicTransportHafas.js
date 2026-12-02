@@ -90,9 +90,9 @@ Module.register("MMM-PublicTransportHafas", {
     await this.sanitizeConfig();
 
     // Load DOM builder ESM module
-    const {default: PtDomBuilder} = await import("./core/PtDomBuilder.mjs");
-    const {formatTime, formatDateTime, fromUnixSeconds} = await import("./core/TemporalHelper.mjs");
-    this.TemporalHelper = {formatTime, formatDateTime, fromUnixSeconds};
+    const { default: PtDomBuilder } = await import("./core/PtDomBuilder.mjs");
+    const { formatTime, formatDateTime, fromUnixSeconds } = await import("./core/TemporalHelper.mjs");
+    this.TemporalHelper = { formatTime, formatDateTime, fromUnixSeconds };
     this.domBuilder = new PtDomBuilder(this.config);
 
     if (!this.config.stationID) {
@@ -364,7 +364,7 @@ Module.register("MMM-PublicTransportHafas", {
 
   async sanitizeConfig () {
     // Dynamic import to load ESM module in browser
-    const {sanitizeConfig} = await import("./core/ConfigValidator.mjs");
+    const { sanitizeConfig } = await import("./core/ConfigValidator.mjs");
     this.config = sanitizeConfig(this.config, this.defaults);
   },
 

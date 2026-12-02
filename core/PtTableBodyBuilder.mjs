@@ -298,7 +298,7 @@ export default class PtTableBodyBuilder {
 
     if (this.config.showAbsoluteTime) {
       // Subtract delay to show scheduled time
-      const adjustedInstant = instant.subtract(Temporal.Duration.from({seconds: delay ?? 0}));
+      const adjustedInstant = instant.subtract(Temporal.Duration.from({ seconds: delay ?? 0 }));
       return TemporalHelper.formatTime(adjustedInstant, this.config.language ?? "en", this.config.timeFormat);
     }
 

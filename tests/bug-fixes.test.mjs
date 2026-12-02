@@ -1,4 +1,4 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert";
 
 /**
@@ -9,7 +9,7 @@ import assert from "node:assert";
  */
 
 const DepartureFetcher = (await import("../core/DepartureFetcher.mjs")).default;
-const {formatRemarkText} = await import("../core/PtTableBodyBuilder.mjs");
+const { formatRemarkText } = await import("../core/PtTableBodyBuilder.mjs");
 
 // =============================================================================
 // Helper functions
@@ -54,7 +54,7 @@ function createFetcher (configOverrides = {}) {
     maxUnreachableDepartures: 3
   };
 
-  return new DepartureFetcher({...defaultConfig, ...configOverrides});
+  return new DepartureFetcher({ ...defaultConfig, ...configOverrides });
 }
 
 describe("formatRemarkText", () => {
@@ -101,13 +101,13 @@ describe("formatRemarkText", () => {
 describe("DepartureFetcher.processResults - API compatibility", () => {
   it("should handle old API format (array response)", () => {
     const departures = [
-      createDeparture({tripId: "1"}),
-      createDeparture({tripId: "2"})
+      createDeparture({ tripId: "1" }),
+      createDeparture({ tripId: "2" })
     ];
 
-    const results = [{status: "fulfilled", value: departures}];
+    const results = [{ status: "fulfilled", value: departures }];
 
-    const {departures: processed} = DepartureFetcher.processResults(results, [null]);
+    const { departures: processed } = DepartureFetcher.processResults(results, [null]);
 
     assert.strictEqual(processed.length, 2);
     assert.strictEqual(processed[0].tripId, "1");
@@ -116,13 +116,13 @@ describe("DepartureFetcher.processResults - API compatibility", () => {
 
   it("should handle new API format (object with .departures property)", () => {
     const departures = [
-      createDeparture({tripId: "1"}),
-      createDeparture({tripId: "2"})
+      createDeparture({ tripId: "1" }),
+      createDeparture({ tripId: "2" })
     ];
 
-    const results = [{status: "fulfilled", value: {departures, realtimeDataUpdatedAt: 123456}}];
+    const results = [{ status: "fulfilled", value: { departures, realtimeDataUpdatedAt: 123456 } }];
 
-    const {departures: processed} = DepartureFetcher.processResults(results, [null]);
+    const { departures: processed } = DepartureFetcher.processResults(results, [null]);
 
     assert.strictEqual(processed.length, 2);
     assert.strictEqual(processed[0].tripId, "1");
@@ -130,18 +130,18 @@ describe("DepartureFetcher.processResults - API compatibility", () => {
   });
 
   it("should handle empty departures array gracefully", () => {
-    const results = [{status: "fulfilled", value: {departures: []}}];
+    const results = [{ status: "fulfilled", value: { departures: [] } }];
 
-    const {departures: processed, failures} = DepartureFetcher.processResults(results, [null]);
+    const { departures: processed, failures } = DepartureFetcher.processResults(results, [null]);
 
     assert.strictEqual(processed.length, 0);
     assert.strictEqual(failures.length, 0);
   });
 
   it("should handle undefined .departures property", () => {
-    const results = [{status: "fulfilled", value: {}}];
+    const results = [{ status: "fulfilled", value: {} }];
 
-    const {departures: processed} = DepartureFetcher.processResults(results, [null]);
+    const { departures: processed } = DepartureFetcher.processResults(results, [null]);
 
     assert.strictEqual(processed.length, 0);
   });
@@ -149,11 +149,11 @@ describe("DepartureFetcher.processResults - API compatibility", () => {
   it("should collect failures from rejected promises", () => {
     const error = "Network error";
     const results = [
-      {status: "fulfilled", value: {departures: [createDeparture()]}},
-      {status: "rejected", reason: error}
+      { status: "fulfilled", value: { departures: [createDeparture()] } },
+      { status: "rejected", reason: error }
     ];
 
-    const {departures: processed, failures} = DepartureFetcher.processResults(results, [null, "123"]);
+    const { departures: processed, failures } = DepartureFetcher.processResults(results, [null, "123"]);
 
     assert.strictEqual(processed.length, 1);
     assert.strictEqual(failures.length, 1);
@@ -169,7 +169,7 @@ describe("DepartureFetcher.fetchDepartures - failed requests", () => {
       code: "ERR_STREAM_PREMATURE_CLOSE",
       attempts: 6
     });
-    fetcher.fetchAllDirections = () => [{status: "rejected", reason: requestError}];
+    fetcher.fetchAllDirections = () => [{ status: "rejected", reason: requestError }];
 
     await assert.rejects(fetcher.fetchDepartures(), (error) => {
       assert.strictEqual(error.code, "ERR_STREAM_PREMATURE_CLOSE");
@@ -180,10 +180,10 @@ describe("DepartureFetcher.fetchDepartures - failed requests", () => {
   });
 
   it("keeps successful departures when another direction fails", async () => {
-    const fetcher = createFetcher({directions: ["123", "456"], maxUnreachableDepartures: 0});
+    const fetcher = createFetcher({ directions: ["123", "456"], maxUnreachableDepartures: 0 });
     fetcher.fetchAllDirections = () => [
-      {status: "fulfilled", value: [createDeparture({tripId: "success"})]},
-      {status: "rejected", reason: new Error("Premature close")}
+      { status: "fulfilled", value: [createDeparture({ tripId: "success" })] },
+      { status: "rejected", reason: new Error("Premature close") }
     ];
 
     const departures = await fetcher.fetchDepartures();
@@ -201,9 +201,9 @@ describe("DepartureFetcher.sortDepartures - Null handling", () => {
   it("should sort departures with valid when times", () => {
     const now = Date.now();
     const departures = [
-      createDeparture({tripId: "2", when: new Date(now + 20 * 60000).toISOString()}),
-      createDeparture({tripId: "1", when: new Date(now + 10 * 60000).toISOString()}),
-      createDeparture({tripId: "3", when: new Date(now + 30 * 60000).toISOString()})
+      createDeparture({ tripId: "2", when: new Date(now + 20 * 60000).toISOString() }),
+      createDeparture({ tripId: "1", when: new Date(now + 10 * 60000).toISOString() }),
+      createDeparture({ tripId: "3", when: new Date(now + 30 * 60000).toISOString() })
     ];
 
     const sorted = DepartureFetcher.sortDepartures(departures);
@@ -216,8 +216,8 @@ describe("DepartureFetcher.sortDepartures - Null handling", () => {
   it("should fallback to plannedWhen when when is null", () => {
     const now = Date.now();
     const departures = [
-      createDeparture({tripId: "2", when: null, plannedWhen: new Date(now + 20 * 60000).toISOString()}),
-      createDeparture({tripId: "1", when: null, plannedWhen: new Date(now + 10 * 60000).toISOString()})
+      createDeparture({ tripId: "2", when: null, plannedWhen: new Date(now + 20 * 60000).toISOString() }),
+      createDeparture({ tripId: "1", when: null, plannedWhen: new Date(now + 10 * 60000).toISOString() })
     ];
 
     const sorted = DepartureFetcher.sortDepartures(departures);
@@ -229,9 +229,9 @@ describe("DepartureFetcher.sortDepartures - Null handling", () => {
   it("should handle mix of null and valid when times", () => {
     const now = Date.now();
     const departures = [
-      createDeparture({tripId: "3", when: new Date(now + 30 * 60000).toISOString()}),
-      createDeparture({tripId: "1", when: null, plannedWhen: new Date(now + 10 * 60000).toISOString()}),
-      createDeparture({tripId: "2", when: new Date(now + 20 * 60000).toISOString()})
+      createDeparture({ tripId: "3", when: new Date(now + 30 * 60000).toISOString() }),
+      createDeparture({ tripId: "1", when: null, plannedWhen: new Date(now + 10 * 60000).toISOString() }),
+      createDeparture({ tripId: "2", when: new Date(now + 20 * 60000).toISOString() })
     ];
 
     const sorted = DepartureFetcher.sortDepartures(departures);
@@ -243,8 +243,8 @@ describe("DepartureFetcher.sortDepartures - Null handling", () => {
 
   it("should not mutate the original array", () => {
     const departures = [
-      createDeparture({tripId: "2"}),
-      createDeparture({tripId: "1"})
+      createDeparture({ tripId: "2" }),
+      createDeparture({ tripId: "1" })
     ];
     const original = [...departures];
 
@@ -261,10 +261,10 @@ describe("DepartureFetcher.sortDepartures - Null handling", () => {
 
 describe("DepartureFetcher.removeDuplicates", () => {
   it("should remove exact duplicates based on tripId, time, and stop", () => {
-    const departure = createDeparture({tripId: "123"});
+    const departure = createDeparture({ tripId: "123" });
     const departures = [
       departure,
-      {...departure}
+      { ...departure }
     ];
 
     const unique = DepartureFetcher.removeDuplicates(departures);
@@ -275,8 +275,8 @@ describe("DepartureFetcher.removeDuplicates", () => {
   it("should handle null when times in deduplication", () => {
     const plannedTime = new Date().toISOString();
     const departures = [
-      createDeparture({tripId: "123", when: null, plannedWhen: plannedTime, stop: {id: "1"}}),
-      createDeparture({tripId: "123", when: null, plannedWhen: plannedTime, stop: {id: "1"}})
+      createDeparture({ tripId: "123", when: null, plannedWhen: plannedTime, stop: { id: "1" } }),
+      createDeparture({ tripId: "123", when: null, plannedWhen: plannedTime, stop: { id: "1" } })
     ];
 
     const unique = DepartureFetcher.removeDuplicates(departures);
@@ -287,8 +287,8 @@ describe("DepartureFetcher.removeDuplicates", () => {
   it("should keep departures with different times", () => {
     const now = Date.now();
     const departures = [
-      createDeparture({tripId: "123", when: new Date(now + 10 * 60000).toISOString()}),
-      createDeparture({tripId: "123", when: new Date(now + 20 * 60000).toISOString()})
+      createDeparture({ tripId: "123", when: new Date(now + 10 * 60000).toISOString() }),
+      createDeparture({ tripId: "123", when: new Date(now + 20 * 60000).toISOString() })
     ];
 
     const unique = DepartureFetcher.removeDuplicates(departures);
@@ -299,8 +299,8 @@ describe("DepartureFetcher.removeDuplicates", () => {
   it("should use line.id fallback when tripId is missing", () => {
     const time = new Date().toISOString();
     const departures = [
-      createDeparture({tripId: null, when: time, line: {id: "line-1", name: "Test"}, stop: {id: "1"}}),
-      createDeparture({tripId: null, when: time, line: {id: "line-1", name: "Test"}, stop: {id: "1"}})
+      createDeparture({ tripId: null, when: time, line: { id: "line-1", name: "Test" }, stop: { id: "1" } }),
+      createDeparture({ tripId: null, when: time, line: { id: "line-1", name: "Test" }, stop: { id: "1" } })
     ];
 
     const unique = DepartureFetcher.removeDuplicates(departures);
@@ -315,7 +315,7 @@ describe("DepartureFetcher.removeDuplicates", () => {
 
 describe("DepartureFetcher.isReachable - Null handling", () => {
   it("should use when if available", () => {
-    const fetcher = createFetcher({timeToStation: 10});
+    const fetcher = createFetcher({ timeToStation: 10 });
     const futureTime = new Date(Date.now() + 20 * 60000).toISOString();
 
     const departure = createDeparture({
@@ -329,7 +329,7 @@ describe("DepartureFetcher.isReachable - Null handling", () => {
   });
 
   it("should fallback to plannedWhen when when is null", () => {
-    const fetcher = createFetcher({timeToStation: 10});
+    const fetcher = createFetcher({ timeToStation: 10 });
     const plannedTime = new Date(Date.now() + 20 * 60000).toISOString();
 
     const departure = createDeparture({
@@ -343,7 +343,7 @@ describe("DepartureFetcher.isReachable - Null handling", () => {
   });
 
   it("should return false when both when and plannedWhen are null", () => {
-    const fetcher = createFetcher({timeToStation: 10});
+    const fetcher = createFetcher({ timeToStation: 10 });
 
     const departure = createDeparture({
       when: null,
@@ -356,7 +356,7 @@ describe("DepartureFetcher.isReachable - Null handling", () => {
   });
 
   it("should return false when departure is not reachable in time", () => {
-    const fetcher = createFetcher({timeToStation: 10});
+    const fetcher = createFetcher({ timeToStation: 10 });
     const soonTime = new Date(Date.now() + 5 * 60000).toISOString();
 
     const departure = createDeparture({
@@ -376,7 +376,7 @@ describe("DepartureFetcher.isReachable - Null handling", () => {
 
 describe("DepartureFetcher retry handling", () => {
   it("should retry transient errors and eventually succeed", async () => {
-    const fetcher = createFetcher({fetchRetries: 2});
+    const fetcher = createFetcher({ fetchRetries: 2 });
     let callCount = 0;
 
     fetcher.hafasClient = {
@@ -389,11 +389,11 @@ describe("DepartureFetcher retry handling", () => {
           return Promise.reject(error);
         }
 
-        return Promise.resolve({departures: [createDeparture({tripId: "retry-success"})]});
+        return Promise.resolve({ departures: [createDeparture({ tripId: "retry-success" })] });
       }
     };
 
-    const result = await fetcher.fetchDeparturesWithRetry({duration: 60, when: new Date()}, null);
+    const result = await fetcher.fetchDeparturesWithRetry({ duration: 60, when: new Date() }, null);
 
     assert.strictEqual(callCount, 2);
     assert.strictEqual(Array.isArray(result.departures), true);
@@ -401,7 +401,7 @@ describe("DepartureFetcher retry handling", () => {
   });
 
   it("should not retry non-retryable errors", async () => {
-    const fetcher = createFetcher({fetchRetries: 5});
+    const fetcher = createFetcher({ fetchRetries: 5 });
     let callCount = 0;
 
     fetcher.hafasClient = {
@@ -412,7 +412,7 @@ describe("DepartureFetcher retry handling", () => {
     };
 
     await assert.rejects(
-      fetcher.fetchDeparturesWithRetry({duration: 60, when: new Date()}, "123"),
+      fetcher.fetchDeparturesWithRetry({ duration: 60, when: new Date() }, "123"),
       /invalid station id/u
     );
 
@@ -420,7 +420,7 @@ describe("DepartureFetcher retry handling", () => {
   });
 
   it("should stop after configured max retries", async () => {
-    const fetcher = createFetcher({fetchRetries: 1});
+    const fetcher = createFetcher({ fetchRetries: 1 });
     let callCount = 0;
 
     fetcher.hafasClient = {
@@ -433,7 +433,7 @@ describe("DepartureFetcher retry handling", () => {
     };
 
     await assert.rejects(
-      fetcher.fetchDeparturesWithRetry({duration: 60, when: new Date()}, "123"),
+      fetcher.fetchDeparturesWithRetry({ duration: 60, when: new Date() }, "123"),
       /network timed out/u
     );
 
@@ -441,7 +441,7 @@ describe("DepartureFetcher retry handling", () => {
   });
 
   it("should surface a clear error for blocked DB responses without retrying", async () => {
-    const fetcher = createFetcher({fetchRetries: 5});
+    const fetcher = createFetcher({ fetchRetries: 5 });
     let callCount = 0;
 
     fetcher.hafasClient = {
@@ -449,13 +449,13 @@ describe("DepartureFetcher retry handling", () => {
         callCount += 1;
         const error = new Error("Unknown");
         error.code = "OPS_BLOCKED";
-        error.response = {status: 452, body: {errorRefId: "0.12173317.1783842829.c03f42a"}};
+        error.response = { status: 452, body: { errorRefId: "0.12173317.1783842829.c03f42a" } };
         return Promise.reject(error);
       }
     };
 
     await assert.rejects(
-      fetcher.fetchDeparturesWithRetry({duration: 60, when: new Date()}, "123"),
+      fetcher.fetchDeparturesWithRetry({ duration: 60, when: new Date() }, "123"),
       /DB departures endpoint is blocked \(OPS_BLOCKED \/ 452\)/u
     );
 
@@ -463,10 +463,10 @@ describe("DepartureFetcher retry handling", () => {
   });
 
   it("should clamp fetchRetries to valid range", () => {
-    const defaultFetcher = createFetcher({fetchRetries: undefined});
-    const belowMinFetcher = createFetcher({fetchRetries: -99});
-    const aboveMaxFetcher = createFetcher({fetchRetries: 99});
-    const floatFetcher = createFetcher({fetchRetries: 2.9});
+    const defaultFetcher = createFetcher({ fetchRetries: undefined });
+    const belowMinFetcher = createFetcher({ fetchRetries: -99 });
+    const aboveMaxFetcher = createFetcher({ fetchRetries: 99 });
+    const floatFetcher = createFetcher({ fetchRetries: 2.9 });
 
     assert.strictEqual(defaultFetcher.getFetchRetries(), 2);
     assert.strictEqual(belowMinFetcher.getFetchRetries(), 0);
@@ -535,7 +535,7 @@ describe("PtTableBodyBuilder - Delay display", async () => {
           this.children.push(child);
         }
       }),
-      createTextNode: (text) => ({textContent: text})
+      createTextNode: (text) => ({ textContent: text })
     };
 
     try {
@@ -560,7 +560,7 @@ describe("PtTableBodyBuilder - Delay display", async () => {
         showAbsoluteTime: false,
         showDelay: true
       });
-      const when = Temporal.Now.instant().add({minutes: 5})
+      const when = Temporal.Now.instant().add({ minutes: 5 })
         .toString();
 
       assert.strictEqual(getDelaySpan(builder.getTimeCell(when, 300)).textContent, "+5");
@@ -575,7 +575,7 @@ describe("PtTableBodyBuilder - Delay display", async () => {
           showAbsoluteTime,
           showDelay: false
         });
-        const when = Temporal.Now.instant().add({minutes: 5})
+        const when = Temporal.Now.instant().add({ minutes: 5 })
           .toString();
 
         assert.strictEqual(getDelaySpan(builder.getTimeCell(when, 300)), undefined);
@@ -611,7 +611,7 @@ describe("PtDomBuilder.updateTimeDisplay", async () => {
           this.children.push(child);
         }
       }),
-      createTextNode: (text) => ({textContent: text})
+      createTextNode: (text) => ({ textContent: text })
     };
 
     try {
@@ -626,19 +626,19 @@ describe("PtDomBuilder.updateTimeDisplay", async () => {
       };
       const builder = new PtDomBuilder(config);
       const expectedBuilder = new PtTableBodyBuilder(config);
-      const when = Temporal.Now.instant().add({minutes: 5})
+      const when = Temporal.Now.instant().add({ minutes: 5 })
         .toString();
       let replacement;
       const timeCell = {
-        dataset: {departureIndex: "0"},
-        classList: {contains: () => false},
+        dataset: { departureIndex: "0" },
+        classList: { contains: () => false },
         replaceWith (element) {
           replacement = element;
         }
       };
       const directionClasses = new Set(["mmm-pth-direction-cell"]);
       const directionCell = {
-        dataset: {departureIndex: "0"},
+        dataset: { departureIndex: "0" },
         classList: {
           contains: (className) => directionClasses.has(className),
           toggle (className, force) {
@@ -650,7 +650,7 @@ describe("PtDomBuilder.updateTimeDisplay", async () => {
           }
         }
       };
-      const warningContent = {textContent: "long warning", animationState: "running"};
+      const warningContent = { textContent: "long warning", animationState: "running" };
       const root = {
         children: [warningContent],
         querySelectorAll: (selector) => {
@@ -659,7 +659,7 @@ describe("PtDomBuilder.updateTimeDisplay", async () => {
         }
       };
 
-      builder.updateTimeDisplay(root, [{when, plannedWhen: when, delay: 120}]);
+      builder.updateTimeDisplay(root, [{ when, plannedWhen: when, delay: 120 }]);
 
       assert.strictEqual(replacement.children[0].textContent, expectedBuilder.getDisplayDepartureTime(when, 120));
       assert.strictEqual(replacement.children[1].textContent, "+2");

@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import * as readline from "node:readline";
 import process from "node:process";
-import {readdir} from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 
 let profileName;
 const productMap = {};
@@ -106,7 +106,7 @@ function getUserInput (question) {
 async function getProfileName () {
   const profileArgument = process.argv[2];
   const profileDirectory = new URL("../node_modules/hafas-client/p/", import.meta.url);
-  const availableProfiles = (await readdir(profileDirectory, {withFileTypes: true}))
+  const availableProfiles = (await readdir(profileDirectory, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory() && entry.name !== "db")
     .map((entry) => entry.name)
     .sort();

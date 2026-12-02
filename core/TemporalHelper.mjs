@@ -59,7 +59,7 @@ export function formatRelativeTime (when, locale) {
   const duration = now.until(when);
   const minutes = Math.round(duration.total("minutes"));
 
-  const rtf = new Intl.RelativeTimeFormat(locale, {numeric: "auto"});
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 
   // Choose appropriate unit based on duration
   if (Math.abs(minutes) < 60) {

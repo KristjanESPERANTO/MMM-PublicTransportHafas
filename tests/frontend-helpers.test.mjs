@@ -1,6 +1,6 @@
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert";
-import {formatTime} from "../core/TemporalHelper.mjs";
+import { formatTime } from "../core/TemporalHelper.mjs";
 
 /**
  * Tests for frontend helper methods added during bug fixes (January 2026)
@@ -33,14 +33,14 @@ describe("getErrorMessage", () => {
       }
     };
 
-    assert.strictEqual(getErrorMessage({code: "ERR_STREAM_PREMATURE_CLOSE"}), "ERROR_PREMATURE_CLOSE");
-    assert.strictEqual(getErrorMessage({code: "OPS_BLOCKED"}), "ERROR_OPS_BLOCKED");
-    assert.strictEqual(getErrorMessage({code: "ALL_DIRECTIONS_FAILED", cause: {code: "OPS_BLOCKED"}}), "ERROR_OPS_BLOCKED");
-    assert.strictEqual(getErrorMessage({code: "ALL_DIRECTIONS_FAILED"}), "ERROR_ALL_DIRECTIONS_FAILED");
+    assert.strictEqual(getErrorMessage({ code: "ERR_STREAM_PREMATURE_CLOSE" }), "ERROR_PREMATURE_CLOSE");
+    assert.strictEqual(getErrorMessage({ code: "OPS_BLOCKED" }), "ERROR_OPS_BLOCKED");
+    assert.strictEqual(getErrorMessage({ code: "ALL_DIRECTIONS_FAILED", cause: { code: "OPS_BLOCKED" } }), "ERROR_OPS_BLOCKED");
+    assert.strictEqual(getErrorMessage({ code: "ALL_DIRECTIONS_FAILED" }), "ERROR_ALL_DIRECTIONS_FAILED");
   });
 
   it("should return correct message for ENOTFOUND", () => {
-    const error = {code: "ENOTFOUND"};
+    const error = { code: "ENOTFOUND" };
 
     const getErrorMessage = (err) => {
       switch (err.code) {
@@ -63,9 +63,9 @@ describe("getErrorMessage", () => {
   });
 
   it("should return correct message for connection errors", () => {
-    const errorTimeout = {code: "ETIMEDOUT"};
-    const errorRefused = {code: "ECONNREFUSED"};
-    const errorReset = {code: "ECONNRESET"};
+    const errorTimeout = { code: "ETIMEDOUT" };
+    const errorRefused = { code: "ECONNREFUSED" };
+    const errorReset = { code: "ECONNRESET" };
 
     const getErrorMessage = (err) => {
       switch (err.code) {
@@ -90,7 +90,7 @@ describe("getErrorMessage", () => {
   });
 
   it("should fallback to error code for unknown errors", () => {
-    const error = {code: "UNKNOWN_ERROR", message: "Something went wrong"};
+    const error = { code: "UNKNOWN_ERROR", message: "Something went wrong" };
 
     const getErrorMessage = (err) => {
       switch (err.code) {

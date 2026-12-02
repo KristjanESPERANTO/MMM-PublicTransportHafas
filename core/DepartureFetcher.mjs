@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
-import {createRequire} from "node:module";
-import packageJson from "../package.json" with {type: "json"};
+import { createRequire } from "node:module";
+import packageJson from "../package.json" with { type: "json" };
 
 const fallbackLogger = {
   debug: console.info.bind(console),
@@ -57,7 +57,7 @@ function createBlockedFetchError (error, direction) {
     "Try setting hafasProfile to \"dbweb\" or another regional profile."
   ].filter(Boolean).join(" ");
 
-  const blockedError = new Error(message, {cause: error});
+  const blockedError = new Error(message, { cause: error });
   blockedError.code = "OPS_BLOCKED";
   if (refId) {
     blockedError.errorRefId = refId;
@@ -147,11 +147,11 @@ export default class DepartureFetcher {
       : [null];
 
     const results = await this.fetchAllDirections(directions);
-    const {departures, failures} = DepartureFetcher.processResults(results, directions);
+    const { departures, failures } = DepartureFetcher.processResults(results, directions);
 
     if (failures.length > 0) {
       if (failures.length === directions.length) {
-        const details = failures.map(({direction, error}) => {
+        const details = failures.map(({ direction, error }) => {
           const errorCode = error?.code || error?.errno;
           const errorMessage = error?.message || String(error);
           const directionName = direction || "all";
@@ -160,10 +160,10 @@ export default class DepartureFetcher {
             : ""}: ${errorMessage}`;
         }).join("; ");
         const cause = failures[0].error;
-        const fetchError = new Error(`All ${failures.length} direction(s) failed: ${details}`, {cause});
+        const fetchError = new Error(`All ${failures.length} direction(s) failed: ${details}`, { cause });
         const causeCode = cause?.code || cause?.errno;
         const attempts = failures
-          .map(({error}) => Number(error?.attempts))
+          .map(({ error }) => Number(error?.attempts))
           .filter(Number.isFinite);
 
         fetchError.code = failures.length === 1
@@ -272,7 +272,7 @@ export default class DepartureFetcher {
           logger.warn(`No departures found for direction ${directions[index] || "all"}`);
         }
       } else {
-        failures.push({direction: directions[index], error: result.reason});
+        failures.push({ direction: directions[index], error: result.reason });
         const errorCode = result.reason?.code || result.reason?.errno;
         const errorMessage = result.reason?.message || String(result.reason);
         logger.error(`Failed to fetch departures for direction ${directions[index] || "all"}${errorCode
@@ -281,7 +281,7 @@ export default class DepartureFetcher {
       }
     }
 
-    return {departures, failures};
+    return { departures, failures };
   }
 
   /**
@@ -336,18 +336,18 @@ export default class DepartureFetcher {
     let departureTime = this.getReachableTime();
 
     if (this.config.maxUnreachableDepartures > 0) {
-      departureTime = departureTime.subtract({minutes: this.leadTime});
+      departureTime = departureTime.subtract({ minutes: this.leadTime });
     }
 
     return departureTime;
   }
 
   getReachableTime () {
-    return Temporal.Now.zonedDateTimeISO().add({minutes: this.config.timeToStation});
+    return Temporal.Now.zonedDateTimeISO().add({ minutes: this.config.timeToStation });
   }
 
   getTimeInFuture () {
-    let {timeInFuture} = this.config;
+    let { timeInFuture } = this.config;
     if (this.config.maxUnreachableDepartures > 0) {
       timeInFuture += this.leadTime;
     }

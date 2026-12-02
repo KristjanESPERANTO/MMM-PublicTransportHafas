@@ -1,4 +1,4 @@
-import {beforeEach, describe, it} from "node:test";
+import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert";
 
 // Import DepartureFetcher (uses console as fallback logger in test environment)
@@ -60,7 +60,7 @@ function createFetcher (configOverrides = {}) {
     maxUnreachableDepartures: 3
   };
 
-  return new DepartureFetcher({...defaultConfig, ...configOverrides});
+  return new DepartureFetcher({ ...defaultConfig, ...configOverrides });
 }
 
 // =============================================================================
@@ -78,9 +78,9 @@ describe("filterByTransportationTypes", () => {
 
   it("should keep departures with included transportation types", () => {
     const departures = [
-      createDeparture({line: {id: "1", name: "STR 11", product: "tram"}}),
-      createDeparture({line: {id: "2", name: "BUS 89", product: "bus"}}),
-      createDeparture({line: {id: "3", name: "S1", product: "suburban"}})
+      createDeparture({ line: { id: "1", name: "STR 11", product: "tram" } }),
+      createDeparture({ line: { id: "2", name: "BUS 89", product: "bus" } }),
+      createDeparture({ line: { id: "3", name: "S1", product: "suburban" } })
     ];
 
     const result = fetcher.filterByTransportationTypes(departures);
@@ -96,8 +96,8 @@ describe("filterByTransportationTypes", () => {
     });
 
     const departures = [
-      createDeparture({line: {id: "1", name: "STR 11", product: "tram"}}),
-      createDeparture({line: {id: "2", name: "BUS 89", product: "bus"}})
+      createDeparture({ line: { id: "1", name: "STR 11", product: "tram" } }),
+      createDeparture({ line: { id: "2", name: "BUS 89", product: "bus" } })
     ];
 
     const result = fetcher.filterByTransportationTypes(departures);
@@ -111,9 +111,9 @@ describe("filterByTransportationTypes", () => {
     });
 
     const departures = [
-      createDeparture({line: {id: "1", name: "STR 11", product: "tram"}}),
-      createDeparture({line: {id: "2", name: "BUS 89", product: "bus"}}),
-      createDeparture({line: {id: "3", name: "S1", product: "suburban"}})
+      createDeparture({ line: { id: "1", name: "STR 11", product: "tram" } }),
+      createDeparture({ line: { id: "2", name: "BUS 89", product: "bus" } }),
+      createDeparture({ line: { id: "3", name: "S1", product: "suburban" } })
     ];
 
     const result = fetcher.filterByTransportationTypes(departures);
@@ -130,7 +130,7 @@ describe("filterByIgnoredLines", () => {
   let fetcher;
 
   beforeEach(() => {
-    fetcher = createFetcher({ignoredLines: []});
+    fetcher = createFetcher({ ignoredLines: [] });
   });
 
   it("should filter out ignored lines", () => {
@@ -139,9 +139,9 @@ describe("filterByIgnoredLines", () => {
     });
 
     const departures = [
-      createDeparture({line: {id: "1", name: "STR 11", product: "tram"}}),
-      createDeparture({line: {id: "2", name: "STR 10", product: "tram"}}),
-      createDeparture({line: {id: "3", name: "BUS 89", product: "bus"}})
+      createDeparture({ line: { id: "1", name: "STR 11", product: "tram" } }),
+      createDeparture({ line: { id: "2", name: "STR 10", product: "tram" } }),
+      createDeparture({ line: { id: "3", name: "BUS 89", product: "bus" } })
     ];
 
     const result = fetcher.filterByIgnoredLines(departures);
@@ -152,8 +152,8 @@ describe("filterByIgnoredLines", () => {
 
   it("should keep all departures when ignoredLines is empty", () => {
     const departures = [
-      createDeparture({line: {id: "1", name: "STR 11", product: "tram"}}),
-      createDeparture({line: {id: "2", name: "STR 10", product: "tram"}})
+      createDeparture({ line: { id: "1", name: "STR 11", product: "tram" } }),
+      createDeparture({ line: { id: "2", name: "STR 10", product: "tram" } })
     ];
 
     const result = fetcher.filterByIgnoredLines(departures);
@@ -166,7 +166,7 @@ describe("filterByIgnoredLines", () => {
       ignoredLines: ["str 11"] // lowercase
     });
 
-    const departures = [createDeparture({line: {id: "1", name: "STR 11", product: "tram"}})];
+    const departures = [createDeparture({ line: { id: "1", name: "STR 11", product: "tram" } })];
 
     const result = fetcher.filterByIgnoredLines(departures);
 
@@ -176,14 +176,14 @@ describe("filterByIgnoredLines", () => {
 
   it("should handle exact spacing", () => {
     // double space in line name
-    const departures = [createDeparture({line: {id: "1", name: "BUS  89", product: "bus"}})];
+    const departures = [createDeparture({ line: { id: "1", name: "BUS  89", product: "bus" } })];
 
     // Single space should not match double space
     const result = fetcher.filterByIgnoredLines(departures);
     assert.strictEqual(result.length, 1);
 
     // Double space should match
-    fetcher = createFetcher({ignoredLines: ["BUS  89"]});
+    fetcher = createFetcher({ ignoredLines: ["BUS  89"] });
     const result2 = fetcher.filterByIgnoredLines(departures);
     assert.strictEqual(result2.length, 0);
   });
@@ -197,14 +197,14 @@ describe("filterByStopId", () => {
   let fetcher;
 
   beforeEach(() => {
-    fetcher = createFetcher({stationID: "8012202"});
+    fetcher = createFetcher({ stationID: "8012202" });
   });
 
   it("should filter departures from related stations", () => {
     const departures = [
-      createDeparture({stop: {id: "8012202", name: "Wilhelm-Leuschner-Platz"}}),
-      createDeparture({stop: {id: "8012203", name: "Related Station"}}),
-      createDeparture({stop: {id: "8012202", name: "Wilhelm-Leuschner-Platz"}})
+      createDeparture({ stop: { id: "8012202", name: "Wilhelm-Leuschner-Platz" } }),
+      createDeparture({ stop: { id: "8012203", name: "Related Station" } }),
+      createDeparture({ stop: { id: "8012202", name: "Wilhelm-Leuschner-Platz" } })
     ];
 
     const result = fetcher.filterByStopId(departures);
@@ -214,7 +214,7 @@ describe("filterByStopId", () => {
   });
 
   it("should return empty array when no departures match station", () => {
-    const departures = [createDeparture({stop: {id: "8012203", name: "Other Station"}})];
+    const departures = [createDeparture({ stop: { id: "8012203", name: "Other Station" } })];
 
     const result = fetcher.filterByStopId(departures);
 
@@ -228,12 +228,12 @@ describe("filterByStopId", () => {
 
 describe("filterByExcludedDirections", () => {
   it("should filter out excluded directions", () => {
-    const fetcher = createFetcher({excludeDirections: ["Airport", "Stadium"]});
+    const fetcher = createFetcher({ excludeDirections: ["Airport", "Stadium"] });
     const departures = [
-      createDeparture({direction: "Hauptbahnhof"}),
-      createDeparture({direction: "Airport"}),
-      createDeparture({direction: "City Center"}),
-      createDeparture({direction: "Stadium"})
+      createDeparture({ direction: "Hauptbahnhof" }),
+      createDeparture({ direction: "Airport" }),
+      createDeparture({ direction: "City Center" }),
+      createDeparture({ direction: "Stadium" })
     ];
 
     const result = fetcher.filterByExcludedDirections(departures);
@@ -244,10 +244,10 @@ describe("filterByExcludedDirections", () => {
   });
 
   it("should return all departures when excludeDirections is empty", () => {
-    const fetcher = createFetcher({excludeDirections: []});
+    const fetcher = createFetcher({ excludeDirections: [] });
     const departures = [
-      createDeparture({direction: "Hauptbahnhof"}),
-      createDeparture({direction: "Airport"})
+      createDeparture({ direction: "Hauptbahnhof" }),
+      createDeparture({ direction: "Airport" })
     ];
 
     const result = fetcher.filterByExcludedDirections(departures);
@@ -258,8 +258,8 @@ describe("filterByExcludedDirections", () => {
   it("should return all departures when excludeDirections is undefined", () => {
     const fetcher = createFetcher({});
     const departures = [
-      createDeparture({direction: "Hauptbahnhof"}),
-      createDeparture({direction: "Airport"})
+      createDeparture({ direction: "Hauptbahnhof" }),
+      createDeparture({ direction: "Airport" })
     ];
 
     const result = fetcher.filterByExcludedDirections(departures);
@@ -268,10 +268,10 @@ describe("filterByExcludedDirections", () => {
   });
 
   it("should be case-sensitive", () => {
-    const fetcher = createFetcher({excludeDirections: ["airport"]});
+    const fetcher = createFetcher({ excludeDirections: ["airport"] });
     const departures = [
-      createDeparture({direction: "Airport"}),
-      createDeparture({direction: "airport"})
+      createDeparture({ direction: "Airport" }),
+      createDeparture({ direction: "airport" })
     ];
 
     const result = fetcher.filterByExcludedDirections(departures);
@@ -287,12 +287,12 @@ describe("filterByExcludedDirections", () => {
 
 describe("filterByPlatforms", () => {
   it("should filter departures by platform", () => {
-    const fetcher = createFetcher({platformsToShow: ["A", "B"]});
+    const fetcher = createFetcher({ platformsToShow: ["A", "B"] });
     const departures = [
-      createDeparture({platform: "A"}),
-      createDeparture({platform: "B"}),
-      createDeparture({platform: "C"}),
-      createDeparture({platform: "D"})
+      createDeparture({ platform: "A" }),
+      createDeparture({ platform: "B" }),
+      createDeparture({ platform: "C" }),
+      createDeparture({ platform: "D" })
     ];
 
     const result = fetcher.filterByPlatforms(departures);
@@ -303,10 +303,10 @@ describe("filterByPlatforms", () => {
   });
 
   it("should return all departures when platformsToShow is empty", () => {
-    const fetcher = createFetcher({platformsToShow: []});
+    const fetcher = createFetcher({ platformsToShow: [] });
     const departures = [
-      createDeparture({platform: "A"}),
-      createDeparture({platform: "B"})
+      createDeparture({ platform: "A" }),
+      createDeparture({ platform: "B" })
     ];
 
     const result = fetcher.filterByPlatforms(departures);
@@ -317,8 +317,8 @@ describe("filterByPlatforms", () => {
   it("should return all departures when platformsToShow is undefined", () => {
     const fetcher = createFetcher({});
     const departures = [
-      createDeparture({platform: "A"}),
-      createDeparture({platform: "B"})
+      createDeparture({ platform: "A" }),
+      createDeparture({ platform: "B" })
     ];
 
     const result = fetcher.filterByPlatforms(departures);
@@ -327,10 +327,10 @@ describe("filterByPlatforms", () => {
   });
 
   it("should use plannedPlatform if platform is null", () => {
-    const fetcher = createFetcher({platformsToShow: ["A"]});
+    const fetcher = createFetcher({ platformsToShow: ["A"] });
     const departures = [
-      createDeparture({platform: null, plannedPlatform: "A"}),
-      createDeparture({platform: null, plannedPlatform: "B"})
+      createDeparture({ platform: null, plannedPlatform: "A" }),
+      createDeparture({ platform: null, plannedPlatform: "B" })
     ];
 
     const result = fetcher.filterByPlatforms(departures);
@@ -340,10 +340,10 @@ describe("filterByPlatforms", () => {
   });
 
   it("should filter out departures with no platform information", () => {
-    const fetcher = createFetcher({platformsToShow: ["A"]});
+    const fetcher = createFetcher({ platformsToShow: ["A"] });
     const departures = [
-      createDeparture({platform: "A"}),
-      createDeparture({platform: null, plannedPlatform: null}),
+      createDeparture({ platform: "A" }),
+      createDeparture({ platform: null, plannedPlatform: null }),
       createDeparture({})
     ];
 
@@ -354,10 +354,10 @@ describe("filterByPlatforms", () => {
   });
 
   it("should be case-sensitive", () => {
-    const fetcher = createFetcher({platformsToShow: ["a"]});
+    const fetcher = createFetcher({ platformsToShow: ["a"] });
     const departures = [
-      createDeparture({platform: "A"}),
-      createDeparture({platform: "a"})
+      createDeparture({ platform: "A" }),
+      createDeparture({ platform: "a" })
     ];
 
     const result = fetcher.filterByPlatforms(departures);
@@ -375,14 +375,14 @@ describe("adjustLeadTime", () => {
   let fetcher;
 
   beforeEach(() => {
-    fetcher = createFetcher({maxUnreachableDepartures: 3});
+    fetcher = createFetcher({ maxUnreachableDepartures: 3 });
   });
 
   it("should halve lead time when too many unreachable departures", () => {
     fetcher.leadTime = 20;
 
     // 5 unreachable departures, but max is 3
-    const unreachableDepartures = Array.from({length: 5}, () => createDeparture());
+    const unreachableDepartures = Array.from({ length: 5 }, () => createDeparture());
 
     fetcher.adjustLeadTime(unreachableDepartures);
 
@@ -394,7 +394,7 @@ describe("adjustLeadTime", () => {
     fetcher.leadTime = 20;
 
     // Only 2 unreachable departures, max is 3
-    const unreachableDepartures = Array.from({length: 2}, () => createDeparture());
+    const unreachableDepartures = Array.from({ length: 2 }, () => createDeparture());
 
     fetcher.adjustLeadTime(unreachableDepartures);
 
@@ -405,7 +405,7 @@ describe("adjustLeadTime", () => {
   it("should not increase lead time above 45", () => {
     fetcher.leadTime = 46;
 
-    const unreachableDepartures = Array.from({length: 2}, () => createDeparture());
+    const unreachableDepartures = Array.from({ length: 2 }, () => createDeparture());
 
     fetcher.adjustLeadTime(unreachableDepartures);
 
@@ -416,7 +416,7 @@ describe("adjustLeadTime", () => {
   it("should still increase at exactly 45", () => {
     fetcher.leadTime = 45;
 
-    const unreachableDepartures = Array.from({length: 2}, () => createDeparture());
+    const unreachableDepartures = Array.from({ length: 2 }, () => createDeparture());
 
     fetcher.adjustLeadTime(unreachableDepartures);
 
@@ -455,14 +455,14 @@ describe("getTimeInFuture", () => {
 
 describe("getReachableTime", () => {
   it("should return current time plus timeToStation", () => {
-    const fetcher = createFetcher({timeToStation: 10});
+    const fetcher = createFetcher({ timeToStation: 10 });
 
     const beforeCall = Temporal.Now.instant();
     const result = fetcher.getReachableTime();
 
     // Result should be ~10 minutes from now (with some tolerance for execution time)
     const resultInstant = result.toInstant();
-    const expectedInstant = beforeCall.add({minutes: 10});
+    const expectedInstant = beforeCall.add({ minutes: 10 });
 
     // Allow 1 second tolerance
     const diff = Math.abs(resultInstant.epochMilliseconds - expectedInstant.epochMilliseconds);
@@ -471,7 +471,7 @@ describe("getReachableTime", () => {
   });
 
   it("should work with zero timeToStation", () => {
-    const fetcher = createFetcher({timeToStation: 0});
+    const fetcher = createFetcher({ timeToStation: 0 });
 
     const beforeCall = Temporal.Now.instant();
     const result = fetcher.getReachableTime();
@@ -522,14 +522,14 @@ describe("isReachable", () => {
   let fetcher;
 
   beforeEach(() => {
-    fetcher = createFetcher({timeToStation: 10});
+    fetcher = createFetcher({ timeToStation: 10 });
   });
 
   it("should mark departure as reachable when after timeToStation", () => {
     const futureTime = new Date();
     futureTime.setMinutes(futureTime.getMinutes() + 15); // 15 min from now
 
-    const departure = createDeparture({when: futureTime.toISOString()});
+    const departure = createDeparture({ when: futureTime.toISOString() });
 
     const result = fetcher.isReachable(departure);
 
@@ -540,7 +540,7 @@ describe("isReachable", () => {
     const nearTime = new Date();
     nearTime.setMinutes(nearTime.getMinutes() + 5); // 5 min from now (less than timeToStation of 10)
 
-    const departure = createDeparture({when: nearTime.toISOString()});
+    const departure = createDeparture({ when: nearTime.toISOString() });
 
     const result = fetcher.isReachable(departure);
 
@@ -548,8 +548,8 @@ describe("isReachable", () => {
   });
 
   it("should mark departure as reachable when exactly at timeToStation boundary", () => {
-    const exactInstant = Temporal.Now.instant().add({minutes: 10});
-    const departure = createDeparture({when: exactInstant.toString()});
+    const exactInstant = Temporal.Now.instant().add({ minutes: 10 });
+    const departure = createDeparture({ when: exactInstant.toString() });
 
     fetcher.getReachableTime = () => exactInstant.toZonedDateTimeISO("UTC");
 
@@ -564,15 +564,15 @@ describe("departuresMarkedWithReachability", () => {
   let fetcher;
 
   beforeEach(() => {
-    fetcher = createFetcher({timeToStation: 10});
+    fetcher = createFetcher({ timeToStation: 10 });
   });
 
   it("should add isReachable property to all departures", () => {
     const now = new Date();
     const departures = [
-      createDeparture({when: new Date(now.getTime() + 5 * 60000).toISOString()}), // 5 min - unreachable
-      createDeparture({when: new Date(now.getTime() + 15 * 60000).toISOString()}), // 15 min - reachable
-      createDeparture({when: new Date(now.getTime() + 20 * 60000).toISOString()}) // 20 min - reachable
+      createDeparture({ when: new Date(now.getTime() + 5 * 60000).toISOString() }), // 5 min - unreachable
+      createDeparture({ when: new Date(now.getTime() + 15 * 60000).toISOString() }), // 15 min - reachable
+      createDeparture({ when: new Date(now.getTime() + 20 * 60000).toISOString() }) // 20 min - reachable
     ];
 
     const result = fetcher.departuresMarkedWithReachability(departures);
@@ -607,11 +607,11 @@ describe("departuresRemovedSurplusUnreachableDepartures", () => {
 
   it("should keep only maxUnreachableDepartures unreachable departures", () => {
     const departures = [
-      {...createDeparture({tripId: "unreachable-1"}), isReachable: false},
-      {...createDeparture({tripId: "unreachable-2"}), isReachable: false},
-      {...createDeparture({tripId: "unreachable-3"}), isReachable: false},
-      {...createDeparture({tripId: "reachable-1"}), isReachable: true},
-      {...createDeparture({tripId: "reachable-2"}), isReachable: true}
+      { ...createDeparture({ tripId: "unreachable-1" }), isReachable: false },
+      { ...createDeparture({ tripId: "unreachable-2" }), isReachable: false },
+      { ...createDeparture({ tripId: "unreachable-3" }), isReachable: false },
+      { ...createDeparture({ tripId: "reachable-1" }), isReachable: true },
+      { ...createDeparture({ tripId: "reachable-2" }), isReachable: true }
     ];
 
     const result = fetcher.departuresRemovedSurplusUnreachableDepartures(departures);
@@ -625,9 +625,9 @@ describe("departuresRemovedSurplusUnreachableDepartures", () => {
 
   it("should keep all unreachable departures when below max", () => {
     const departures = [
-      {...createDeparture({tripId: "unreachable-1"}), isReachable: false},
-      {...createDeparture({tripId: "reachable-1"}), isReachable: true},
-      {...createDeparture({tripId: "reachable-2"}), isReachable: true}
+      { ...createDeparture({ tripId: "unreachable-1" }), isReachable: false },
+      { ...createDeparture({ tripId: "reachable-1" }), isReachable: true },
+      { ...createDeparture({ tripId: "reachable-2" }), isReachable: true }
     ];
 
     const result = fetcher.departuresRemovedSurplusUnreachableDepartures(departures);
@@ -639,9 +639,9 @@ describe("departuresRemovedSurplusUnreachableDepartures", () => {
 
   it("should preserve order with unreachable first, then reachable", () => {
     const departures = [
-      {...createDeparture({tripId: "unreachable-1"}), isReachable: false},
-      {...createDeparture({tripId: "unreachable-2"}), isReachable: false},
-      {...createDeparture({tripId: "reachable-1"}), isReachable: true}
+      { ...createDeparture({ tripId: "unreachable-1" }), isReachable: false },
+      { ...createDeparture({ tripId: "unreachable-2" }), isReachable: false },
+      { ...createDeparture({ tripId: "reachable-1" }), isReachable: true }
     ];
 
     const result = fetcher.departuresRemovedSurplusUnreachableDepartures(departures);
@@ -655,11 +655,11 @@ describe("departuresRemovedSurplusUnreachableDepartures", () => {
     fetcher.leadTime = 20;
 
     const departures = [
-      {...createDeparture(), isReachable: false},
-      {...createDeparture(), isReachable: false},
-      {...createDeparture(), isReachable: false},
-      {...createDeparture(), isReachable: false}, // 4 unreachable, max is 2
-      {...createDeparture(), isReachable: true}
+      { ...createDeparture(), isReachable: false },
+      { ...createDeparture(), isReachable: false },
+      { ...createDeparture(), isReachable: false },
+      { ...createDeparture(), isReachable: false }, // 4 unreachable, max is 2
+      { ...createDeparture(), isReachable: true }
     ];
 
     fetcher.departuresRemovedSurplusUnreachableDepartures(departures);

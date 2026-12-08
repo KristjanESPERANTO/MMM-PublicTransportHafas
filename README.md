@@ -70,7 +70,7 @@ You need the `stationId` for the station whose departures should be displayed.
 Here's how to find out the `stationId`:
 
 1. You have to be in the modules directory (`~/MagicMirror/modules/MMM-PublicTransportHafas`).
-2. Then run the following command: `node run query`.
+2. Then run the following command: `npm run query`.
 3. Select the regional transport profile for the area you want to search. The available profiles are shown with their transport network names.
 4. Enter a station name or address. It is useful to enter a city name too since the system knows many stations outside Germany.
 5. The result could contain one or more possible stations with valid IDs.
@@ -98,7 +98,7 @@ Stops found for '18 März Straße Gotha':
 You can also pass the profile directly as a command-line argument. For example, use the `bvg` profile for Berlin:
 
 ```bash
-node run query -- bvg
+npm run query -- bvg
 ```
 
 Each profile uses its own station IDs. If you change the `hafasProfile` in the module configuration, you have to find the station ID again. [Here](https://github.com/public-transport/hafas-client/blob/master/p/readme.md) you can find the supported profiles.

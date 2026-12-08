@@ -9,7 +9,7 @@ import assert from "node:assert";
  */
 
 const DepartureFetcher = (await import("../core/DepartureFetcher.mjs")).default;
-const { formatRemarkText } = await import("../core/PtTableBodyBuilder.mjs");
+const { formatRemarkText } = await import("../core/RemarkHelper.mjs");
 
 // =============================================================================
 // Helper functions

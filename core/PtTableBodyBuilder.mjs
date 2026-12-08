@@ -9,6 +9,10 @@ import * as TemporalHelper from "./TemporalHelper.mjs";
  * @returns {string} A whitespace-normalized, single-line plain-text remark.
  */
 export function formatRemarkText (text) {
+  if (typeof text !== "string" || text.trim() === "") {
+    return "";
+  }
+
   const parsedDocument = new DOMParser().parseFromString(text, "text/html");
 
   for (const element of parsedDocument.querySelectorAll("script, style")) {
@@ -129,6 +133,44 @@ export default class PtTableBodyBuilder {
     return this.row;
   }
 
+  isAlreadyShown (parts) {
+    const knownTexts = [...this.config.warningRemarksFilter, ...this.remarksCollector];
+
+    return parts.some((part) => knownTexts.some((known) => part.includes(known)));
+  }
+
+  /**
+   * Returns display texts of warnings not shown yet. Order matters: with
+   * showWarningsOnce an earlier warning can hide a later one in the same departure.
+   */
+  getNewWarningTexts (departure) {
+    const texts = [];
+
+    // KVB warnings may have a null summary, so only non-empty strings are kept.
+    const warnings = departure.remarks
+      .filter((remark) => remark.type === "warning")
+      .map((remark) => [remark.summary, remark.text].filter((part) => typeof part === "string" && part !== ""));
+
+    for (const parts of warnings) {
+      if (!this.isAlreadyShown(parts)) {
+        const text = parts
+          .map(formatRemarkText)
+          .filter(Boolean)
+          .join(": ");
+
+        if (text !== "") {
+          texts.push(text);
+        }
+
+        if (this.config.showWarningsOnce === true) {
+          this.remarksCollector.push(...parts);
+        }
+      }
+    }
+
+    return texts;
+  }
+
   getRemarksTableRow (departure) {
     const row = document.createElement("tr");
     row.className = "";
@@ -140,22 +182,9 @@ export default class PtTableBodyBuilder {
     cellContainer.className = "mmm-pth-warning-remarks";
 
     const marquee = document.createElement("span");
-    marquee.textContent = "";
-
-    for (const remark of departure.remarks) {
-      if (remark.type === "warning" &&
-        !this.config.warningRemarksFilter.some((removable) => remark.text.includes(removable)) &&
-        !this.config.warningRemarksFilter.some((removable) => remark.summary.includes(removable)) &&
-        !this.remarksCollector.some((removable) => remark.text.includes(removable)) &&
-        !this.remarksCollector.some((removable) => remark.summary.includes(removable))) {
-        marquee.textContent += `  ⚠️  ${formatRemarkText(remark.summary)}: ${formatRemarkText(remark.text)}`;
-
-        if (this.config.showWarningsOnce === true) {
-          // Add remark.summary and remark.text to the remarksCollector array. Elements in this array will not be displayed again
-          this.remarksCollector.push(remark.summary, remark.text);
-        }
-      }
-    }
+    marquee.textContent = this.getNewWarningTexts(departure)
+      .map((text) => `  ⚠️  ${text}`)
+      .join("");
 
     if (marquee.textContent !== "") {
       const warningText = marquee.textContent.trim();

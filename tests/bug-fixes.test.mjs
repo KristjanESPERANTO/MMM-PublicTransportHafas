@@ -58,6 +58,11 @@ function createFetcher (configOverrides = {}) {
 }
 
 describe("formatRemarkText", () => {
+  it("renders null and empty warning values as empty text", () => {
+    assert.strictEqual(formatRemarkText(null), "");
+    assert.strictEqual(formatRemarkText(undefined), "");
+  });
+
   it("renders HTML warning lists as one-line plain text", () => {
     const originalDOMParser = globalThis.DOMParser;
 
@@ -478,6 +483,73 @@ describe("DepartureFetcher retry handling", () => {
 // =============================================================================
 // Null direction handling tests
 // =============================================================================
+
+describe("PtTableBodyBuilder - Null warning remarks", async () => {
+  const PtTableBodyBuilder = (await import("../core/PtTableBodyBuilder.mjs")).default;
+
+  it("handles null summaries and text values with showWarningsOnce", () => {
+    const originalDocument = globalThis.document;
+    const originalDOMParser = globalThis.DOMParser;
+
+    globalThis.document = {
+      createElement: () => ({
+        children: [],
+        style: {},
+        appendChild (child) {
+          this.children.push(child);
+        }
+      })
+    };
+    globalThis.DOMParser = function DOMParser () {
+      return {
+        parseFromString: (html) => ({
+          querySelectorAll: () => [],
+          body: { textContent: html }
+        })
+      };
+    };
+
+    try {
+      const builder = new PtTableBodyBuilder({
+        tableHeaderOrder: ["time"],
+        warningRemarksFilter: [],
+        showWarningsOnce: true,
+        warningRemarksScrollSpeed: 10
+      });
+
+      const firstRow = builder.getRemarksTableRow({
+        remarks: [{
+          type: "warning",
+          summary: null,
+          text: "Hohes Verkehrsaufkommen."
+        }]
+      });
+      const firstMarquee = firstRow.children[0].children[0].children[0];
+      assert.strictEqual(firstMarquee.textContent, "  ⚠️  Hohes Verkehrsaufkommen.");
+
+      const secondRow = builder.getRemarksTableRow({
+        remarks: [{
+          type: "warning",
+          summary: null,
+          text: "Andere Verkehrsstörung."
+        }]
+      });
+      const secondMarquee = secondRow.children[0].children[0].children[0];
+      assert.strictEqual(secondMarquee.textContent, "  ⚠️  Andere Verkehrsstörung.");
+    } finally {
+      if (originalDocument === undefined) {
+        delete globalThis.document;
+      } else {
+        globalThis.document = originalDocument;
+      }
+      if (originalDOMParser === undefined) {
+        delete globalThis.DOMParser;
+      } else {
+        globalThis.DOMParser = originalDOMParser;
+      }
+    }
+  });
+});
 
 describe("PtTableBodyBuilder - Null direction handling", async () => {
   // Dynamically import to avoid top-level issues

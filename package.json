@@ -25,7 +25,7 @@
     }
   ],
   "main": "MMM-PublicTransportHafas.js",
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
     "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-PublicTransportHafas/demo.config.js node --run start:dev",
     "lint": "eslint && prettier . --check",

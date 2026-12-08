@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [4.7.1](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/compare/v4.7.0...v4.7.1) (2026-12-08)
+
+### Fixed
+
+* prevent warning remarks with null summary from breaking departures ([1335399](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/1335399064731d61a8463ec9f9ec23ad63d0081d))
+* **tests:** update Node.js version to use LTS in automated tests ([8278d08](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/8278d081130501c5d225a2f2943e40e8e48857be))
+
+### Chores
+
+* convert changelog config to mjs ([99d8bd1](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/99d8bd156abe1e3f0bcf3728424a43a5f5ffbe38))
+* **deps:** bump github/codeql-action from 4.37.3 to 4.39.5 ([68507e2](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/68507e25066f60874516bb93aa69d622b8e6fda6))
+* update devDependencies ([a2886c1](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/a2886c1ea04e45626bf3676ff77f89e2993a0215))
+
+### Code Refactoring
+
+* move formatRemarkText into RemarkHelper module ([e8f71e5](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/e8f71e5116abc65c66ad00aa393b13a0ebd0e174))
+* move line and opacity helpers into separate modules ([9445e58](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/commit/9445e5822ad744b83f44df67a11bb86c57350d6a))
+
 ## [4.7.0](https://github.com/KristjanESPERANTO/MMM-PublicTransportHafas/compare/v4.6.1...v4.7.0) (2026-12-02)
 
 ### Added

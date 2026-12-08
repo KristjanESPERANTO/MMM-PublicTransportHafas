@@ -1,4 +1,6 @@
 import * as TemporalHelper from "./TemporalHelper.mjs";
+import { getLineCssClass, getLineId } from "./LineHelper.mjs";
+import { getRowOpacity, getUnreachableRowOpacity } from "./OpacityHelper.mjs";
 import { formatRemarkText } from "./RemarkHelper.mjs";
 
 /**
@@ -171,14 +173,16 @@ export default class PtTableBodyBuilder {
     row.className = "bright";
 
     if (departure.isReachable) {
-      row.style.opacity = this.getRowOpacity(
+      row.style.opacity = getRowOpacity(
         index - unreachableCount,
-        departuresCount
+        departuresCount,
+        this.config
       );
     } else {
-      row.style.opacity = this.getUnreachableRowOpacity(
+      row.style.opacity = getUnreachableRowOpacity(
         index,
-        unreachableCount
+        unreachableCount,
+        this.config
       );
     }
 
@@ -307,103 +311,20 @@ export default class PtTableBodyBuilder {
     return TemporalHelper.formatRelativeTime(instant, this.config.language ?? "en");
   }
 
-  getLineId (lineName) {
-    this.lineId = lineName;
-    if (lineName.search(" ") === -1) {
-      const lineNameWithoutSpaces = lineName.replaceAll(/\s/gu, "");
-      const firstNumberPosition = lineNameWithoutSpaces.search(/\d/u);
-      this.lineId = lineNameWithoutSpaces;
-
-      if (firstNumberPosition > 0) {
-        this.lineId = lineNameWithoutSpaces.slice(firstNumberPosition);
-      }
-    } else {
-      [, this.lineId] = lineName.split(" ");
-    }
-
-    return this.lineId;
-  }
-
   getLineCell (lineName) {
     let line;
 
     if (this.config.showOnlyLineNumbers) {
-      line = this.getLineId(lineName);
+      line = getLineId(lineName);
     } else {
       line = lineName;
     }
 
     const lineDiv = document.createElement("div");
     lineDiv.textContent = line;
-    lineDiv.className = `${this.getLineCssClass(lineName)} mmm-pth-text-center`;
+    lineDiv.className = `${getLineCssClass(lineName, this.config)} mmm-pth-text-center`;
 
     return this.getTableCell(lineDiv);
-  }
-
-  getLineCssClass (lineName) {
-    if (this.config.showColoredLineSymbols) {
-      return this.getColoredCssClass(lineName);
-    }
-
-    return "mmm-pth-sign mmm-pth-bwl-line-sign";
-  }
-
-  /**
-   * Get product of a line name
-   *
-   * Some HAFAS interfaces output line names with a space after the product name and
-   * some do not. As an example: `RB50` <->` RB 50`.
-   * This function returns the product name. In the two examples already mentioned
-   * (`RB50` and` RB 50`) the string `RB` would be returned. If there is no product name
-   * (if the line name starts with a digit), `undefined` is returned.
-   * @param {string} lineName    The line name as it was delivered by the HAFAS API.
-   * @returns {string} product     The product ('RB', 'S', 'U', ...).
-   */
-  getProduct (lineName) {
-    this.product = lineName;
-    if (lineName.search(" ") === -1) {
-      const lineNameWithoutSpaces = lineName.replaceAll(/\s/gu, "");
-      const firstNumberPosition = lineNameWithoutSpaces.search(/\d/u);
-      this.product = lineNameWithoutSpaces;
-
-      if (firstNumberPosition > 0) {
-        this.product = lineNameWithoutSpaces.slice(0, firstNumberPosition);
-      }
-    } else {
-      [this.product] = lineName.split(" ");
-    }
-
-    return this.product;
-  }
-
-  /**
-   * Get css class names
-   *
-   * Class names are returned depending on the line name. This enables CSS styles
-   * to be defined on the basis of various properties.
-   * @param {string} lineName     The linename as it was delivered by the HAFAS API.
-   * @returns {string} classNames   Series of class names
-   */
-  getColoredCssClass (lineName) {
-    let classNames = "mmm-pth-sign";
-    const product = this.getProduct(lineName);
-    const DBProducts = ["IC", "ICE", "RE", "RB", "S"];
-    const ignoreShowOnlyLineNumbers = ["IC", "ICE", "RE", "RB", "S", "U"];
-
-    if (DBProducts.includes(product)) {
-      classNames += " mmm-pth-db-standard";
-    }
-
-    if (
-      ignoreShowOnlyLineNumbers.includes(product) && this.config.showOnlyLineNumbers
-    ) {
-      classNames += ` mmm-pth-${product.toLowerCase()}-with-product-name`;
-    }
-
-    classNames += ` ${product.toLowerCase()}`;
-    classNames += ` ${lineName.replaceAll(/\s/gu, "").toLowerCase()}`;
-
-    return classNames;
   }
 
   getDirectionCell (direction) {
@@ -440,42 +361,6 @@ export default class PtTableBodyBuilder {
   getPlatformCell (platform) {
     const className = "mmm-pth-platform-cell mmm-pth-text-center";
     return this.getTableCell(platform, className);
-  }
-
-  getRowOpacity (index, departuresCount) {
-    if (!this.config.fadeReachableDepartures) {
-      return 1;
-    }
-
-    const threshold = departuresCount * this.config.fadePointForReachableDepartures;
-    let opacity = 1;
-    const startOpacity = 0.8;
-    const endOpacity = 0.2;
-    const opacityDiff = (startOpacity - endOpacity) / (departuresCount - threshold);
-
-    if (index > threshold) {
-      const fadingIndex = index - threshold;
-      const currentOpacity = fadingIndex * opacityDiff;
-      opacity = startOpacity - currentOpacity;
-    }
-
-    return opacity;
-  }
-
-  getUnreachableRowOpacity (index, count) {
-    if (!this.config.fadeUnreachableDepartures) {
-      return 1;
-    }
-
-    const startOpacity = 0.3;
-    const endOpacity = 0.6;
-    const opacityDiff = (endOpacity - startOpacity) / count;
-
-    if (index + 1 === count) {
-      return endOpacity;
-    }
-
-    return startOpacity + opacityDiff * index;
   }
 
   getRulerRow () {
